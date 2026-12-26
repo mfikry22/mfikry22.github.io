@@ -898,7 +898,7 @@ const zBack = -6.0, zFront = 5.4, FRAME_D = zFront - zBack;
 
 /* --------------------------- plasma membrane --------------------------- */
 const membraneMat = regArr(memMats, PM(0xcdf3e4, {
-  roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.34,
+  roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.12,
   side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 2.0, emissive: 0x1d4a3a, emissiveIntensity: 0.25
 }));
 {
@@ -915,7 +915,7 @@ const membraneMat = regArr(memMats, PM(0xcdf3e4, {
 
 /* ------------------------------- cytoplasm ----------------------------- */
 const cytoMat = new THREE.ShaderMaterial({
-  uniforms: { uTop: { value: new THREE.Color(0xe8f0b4) }, uBot: { value: new THREE.Color(0xc6d98a) }, uAlpha: { value: 0.26 } },
+  uniforms: { uTop: { value: new THREE.Color(0xe8f0b4) }, uBot: { value: new THREE.Color(0xc6d98a) }, uAlpha: { value: 0.16 } },
   vertexShader: `varying vec3 vN; varying vec3 vV; varying float vY;
     void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
       vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vY = position.y;
@@ -1338,7 +1338,7 @@ const serG = buildSmoothER();     serG.position.fromArray(LAYOUT.smoothER);     
 const pdzG = buildPlasmodesmata();pdzG.position.fromArray(LAYOUT.plasmodesmata);cell.add(pdzG);
 
 [nucG, vacG, chlG, perG, mitG, erG, golgiG, amyG, ribG, serG, pdzG].forEach(g => {
-  g.scale.multiplyScalar(1.26);
+  g.scale.multiplyScalar(1.38);
   g.position.z += 0.35;
 });
 
@@ -1407,7 +1407,7 @@ function buildCytoClutter() {
   scatter(26, SPH(0.08, 7, 5), PM(0xa06ad8, { roughness: 0.3, emissive: 0x2e0e5c, emissiveIntensity: 0.4 }),
     () => _s3.setScalar(0.7 + Math.random() * 0.9));
 
-  scatter(130, SPH(0.05, 6, 5), PM(0xf2ffd8, { roughness: 0.45, emissive: 0x4a6a2a, emissiveIntensity: 0.2 }),
+  scatter(70, SPH(0.045, 6, 5), PM(0xf2ffd8, { roughness: 0.45, emissive: 0x4a6a2a, emissiveIntensity: 0.2 }),
     () => _s3.setScalar(0.6 + Math.random() * 1.0));
 
   scatter(22, SPH(1, 10, 8), PM(0xf0d27a, { roughness: 0.15, clearcoat: 1, emissive: 0x6a4a00, emissiveIntensity: 0.3, envMapIntensity: 1.4 }),
