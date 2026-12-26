@@ -1337,7 +1337,7 @@ function flyTo(target, dist, dur = 1.05) {
 function flyToNode(id, dist, lift) {
   const o = nodeObjs[id]; if (!o) return;
   const t = nodeWorld(id).clone();
-  const d = (dist || (o.def.kind === 'organelle' ? Math.max(9, (o.def.r || 1) * 3.4) : 8.5)) * (isMobile ? 1.85 : 1);
+  const d = (dist || (o.def.kind === 'organelle' ? Math.max(9, (o.def.r || 1) * 3.4) : 8.5)) * (isMobile ? 1.85 : (SHORT ? 1.32 : 1));
   if (lift) {
     /* push the target down so the node sits in the strip above the panel */
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion).normalize();
@@ -1558,7 +1558,7 @@ function enterStep(n, keepPlaying) {
   syncCaption(); syncTimeline();
   if (state.follow) {
     const s = STEPS[state.step - 1];
-    const k = isMobile ? 1.85 : 1;      // a phone screen needs a wider frame
+    const k = isMobile ? 1.85 : (SHORT ? 1.32 : 1);   // phones and short laptop windows need a wider frame
     if (s.cam === 'wide') flyTo(HOME_TARGET.clone(), (s.camDist || 24) * k);
     else flyToNode(s.cam, (s.camDist || 12) * k);
   }
