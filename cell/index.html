@@ -50,7 +50,7 @@
     transition:opacity .25s ease, background .25s ease, color .25s ease, border-color .25s ease;
     opacity:0;pointer-events:auto;cursor:pointer}
   .lbl.show{opacity:.92}
-  .lbl.organelle{font-size:13.5px;font-weight:600;background:rgba(6,13,24,.66)}
+  .lbl.organelle{font-size:12.5px;font-weight:600;background:rgba(6,13,24,.66)}
   .lbl.active{color:#fff;background:rgba(14,32,54,.88);border-color:rgba(150,220,255,.55);
     box-shadow:0 0 18px rgba(90,190,255,.28)}
   .lbl.hot{opacity:1;background:rgba(20,40,66,.95);border-color:#7fd6ff;color:#fff;cursor:pointer;pointer-events:auto}
@@ -190,7 +190,7 @@
 
   /* ---------- organelle label: name + one-line function ---------- */
   .lbl .nm{font-weight:600}
-  .lbl .fn{display:block;font-size:10.5px;color:#a9c2d8;font-weight:400;margin-top:1px;line-height:1.25}
+  .lbl .fn{display:block;font-size:9.5px;color:#a9c2d8;font-weight:400;margin-top:1px;line-height:1.25}
   .lbl.organelle{text-align:center}
 
   /* ---------- journey bar (leaf → cell) ---------- */
@@ -827,9 +827,9 @@ function st0(group) { return { group, mats: [], baseOpacity: [] }; }
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v3 = new THREE.Vector3(), _s3 = new THREE.Vector3(), _e = new THREE.Euler();
 
 /* ================================ the cell =============================== */
-const BOX = { x: 8.9, y: 7.5, z: 6.0 };
-const WALL_T = 1.2;
-const CAV = { x: BOX.x - WALL_T, y: BOX.y - WALL_T, z: BOX.z - 1.1 };
+const BOX = { x: 8.6, y: 7.2, z: 2.2 };
+const WALL_T = 0.8;
+const CAV = { x: BOX.x - WALL_T, y: BOX.y - WALL_T, z: BOX.z - 0.72 };
 const CELL_Y = 24;                 // the mesophyll layer sits this far below the leaf
 const CELL_CENTER = new THREE.Vector3(0, CELL_Y, 0);
 
@@ -844,55 +844,52 @@ const wallMats = [], memMats = [], wallMeshes = [], memMeshes = [];
 
 function regArr(arr, mat) { mat.userData.baseOpacity = mat.opacity; arr.push(mat); return mat; }
 
-const wallMat = regArr(wallMats, PM(0x8cc44e, {
+const wallMat = regArr(wallMats, PM(0x5ec13a, {
   map: WALL_TEX, bumpMap: WALL_TEX, bumpScale: 0.06, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.16,
   transparent: true, opacity: 0.93, side: THREE.DoubleSide, emissive: 0x1e3d0e, emissiveIntensity: 0.18,
   envMapIntensity: 1.25, transmission: 0.12, thickness: 1.2, ior: 1.38
 }));
-const lamellaMat = regArr(wallMats, PM(0x4d7a26, {
+const lamellaMat = regArr(wallMats, PM(0x3f8a22, {
   roughness: 0.34, clearcoat: 0.8, emissive: 0x14260a, emissiveIntensity: 0.2, envMapIntensity: 0.9
 }));
 
-const zBack = -6.0, zFront = 5.4, FRAME_D = zFront - zBack;
+/* One closed shell, open at the top: a horizontal rounded-rect ring extruded
+   upward gives the four walls with real thickness at the rim, plus a floor.
+   You look down into the open interior — no glass pane, no corner posts. */
 {
-  const outer = rrShape(2 * BOX.x, 2 * BOX.y, 1.7);
-  outer.holes.push(rrShape(2 * CAV.x, 2 * CAV.y, 1.25));
-  const frame = new THREE.Mesh(extrude(outer, FRAME_D, 0.14, 0.13), wallMat);
-  frame.position.z = zBack + FRAME_D / 2;
-  frame.castShadow = true; frame.receiveShadow = true;
-  cell.add(frame); wallMeshes.push(frame);
+  const outer = rrShape(2 * BOX.x, 2 * BOX.y, 1.8);
+  outer.holes.push(rrShape(2 * CAV.x, 2 * CAV.y, 1.35));
+  const ring = new THREE.Mesh(extrude(outer, 2 * BOX.z, 0.16, 0.13), wallMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = -BOX.z;
+  ring.castShadow = true; ring.receiveShadow = true;
+  cell.add(ring); wallMeshes.push(ring);
 
-  /* middle lamella: the dark seam on the outside of the wall */
-  const lamOuter = rrShape(2 * BOX.x + 0.26, 2 * BOX.y + 0.26, 1.85);
-  lamOuter.holes.push(rrShape(2 * BOX.x - 0.06, 2 * BOX.y - 0.06, 1.7));
-  const lam = new THREE.Mesh(extrude(lamOuter, FRAME_D + 0.1, 0.06, 0.13), lamellaMat);
-  lam.position.z = zBack + FRAME_D / 2;
+  /* middle lamella: the dark seam on the outside of the shell */
+  const lamOuter = rrShape(2 * BOX.x + 0.24, 2 * BOX.y + 0.24, 1.95);
+  lamOuter.holes.push(rrShape(2 * BOX.x - 0.08, 2 * BOX.y - 0.08, 1.8));
+  const lam = new THREE.Mesh(extrude(lamOuter, 2 * BOX.z + 0.08, 0.06, 0.13), lamellaMat);
+  lam.rotation.x = -Math.PI / 2;
+  lam.position.y = -BOX.z - 0.04;
   lam.castShadow = true;
   cell.add(lam); wallMeshes.push(lam);
 
-  /* back wall */
-  const backGeo = extrude(rrShape(2 * BOX.x, 2 * BOX.y, 1.7), 1.15, 0.1, 0.13);
-  const back = new THREE.Mesh(backGeo, wallMat);
-  back.position.z = zBack + 0.55;
-  back.receiveShadow = true;
-  cell.add(back); wallMeshes.push(back);
+  /* the floor of the cell */
+  const floorGeo = extrude(rrShape(2 * BOX.x, 2 * BOX.y, 1.8), 1.1, 0.12, 0.13);
+  const floor = new THREE.Mesh(floorGeo, wallMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -BOX.z + 0.55;
+  floor.receiveShadow = true;
+  cell.add(floor); wallMeshes.push(floor);
 
-  /* the four corner ridges the reference has */
-  const ridgeGeo = new THREE.CapsuleGeometry(0.62, FRAME_D + 0.5, 6, 18);
+  /* small pointed protrusions at the four corners of the rim */
+  const spikeMat = wallMat;
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => {
-    const r = new THREE.Mesh(ridgeGeo, wallMat);
-    r.position.set(sx * (BOX.x + 0.02), sy * (BOX.y + 0.02), zBack + FRAME_D / 2 + 0.1);
-    r.rotation.x = Math.PI / 2;
-    r.castShadow = true;
-    cell.add(r); wallMeshes.push(r);
-  });
-  /* small ribs on the top and bottom faces */
-  const ribGeo = new THREE.CapsuleGeometry(0.34, 6.2, 5, 14);
-  [[0, 1], [0, -1]].forEach(([sx, sy]) => {
-    const r = new THREE.Mesh(ribGeo, wallMat);
-    r.position.set(sx, sy * (BOX.y + 0.1), zBack + 4.4);
-    r.rotation.x = Math.PI / 2;
-    cell.add(r); wallMeshes.push(r);
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.7, 10), spikeMat);
+    sp.position.set(sx * (BOX.x - 0.05), BOX.z - 0.22, sy * (BOX.y - 0.05));
+    sp.rotation.set(sy * Math.PI / 2, 0, -sx * Math.PI / 2);
+    sp.castShadow = true;
+    cell.add(sp); wallMeshes.push(sp);
   });
 }
 
@@ -902,14 +899,7 @@ const membraneMat = regArr(memMats, PM(0xcdf3e4, {
   side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 2.0, emissive: 0x1d4a3a, emissiveIntensity: 0.25
 }));
 {
-  const memOuter = rrShape(2 * CAV.x + 0.3, 2 * CAV.y + 0.3, 1.4);
-  memOuter.holes.push(rrShape(2 * CAV.x + 0.02, 2 * CAV.y + 0.02, 1.3));
-  const rim = new THREE.Mesh(extrude(memOuter, FRAME_D - 0.4, 0.05, 0.2), membraneMat);
-  rim.position.z = zBack + FRAME_D / 2;
-  cell.add(rim); memMeshes.push(rim);
-
-  const shell = new THREE.Mesh(new RoundedBoxGeometry(2 * CAV.x + 0.06, 2 * CAV.y + 0.06, 2 * CAV.z + 0.06, 4, 0.5), membraneMat);
-  shell.position.z = -0.3;
+  const shell = new THREE.Mesh(new RoundedBoxGeometry(2 * CAV.x + 0.08, 2 * CAV.z + 0.08, 2 * CAV.y + 0.08, 4, 0.5), membraneMat);
   cell.add(shell); memMeshes.push(shell);
 }
 
@@ -929,42 +919,43 @@ const cytoMat = new THREE.ShaderMaterial({
     }`,
   transparent: true, depthWrite: false, side: THREE.BackSide
 });
-const cytoBox = new THREE.Mesh(new THREE.BoxGeometry(2 * CAV.x, 2 * CAV.y, 2 * CAV.z), cytoMat);
-cytoBox.position.z = -0.3;
+const cytoBox = new THREE.Mesh(new THREE.BoxGeometry(2 * CAV.x, 2 * CAV.z, 2 * CAV.y), cytoMat);
 cell.add(cytoBox);
 
 /* the inner floor of the cell — organelles cast soft shadows on it */
 const floorMat = new THREE.MeshStandardMaterial({ color: 0xd7e6a0, roughness: 0.42, metalness: 0, transparent: true, opacity: 0.96 });
-const innerFloor = new THREE.Mesh(new THREE.PlaneGeometry(2 * CAV.x - 0.2, 2 * CAV.z - 0.4), floorMat);
+const innerFloor = new THREE.Mesh(new THREE.PlaneGeometry(2 * CAV.x - 0.2, 2 * CAV.y - 0.4), floorMat);
 innerFloor.rotation.x = -Math.PI / 2;
-innerFloor.position.set(0, -CAV.y + 0.06, -0.3);
+innerFloor.position.set(0, -CAV.z + 0.08, 0);
 innerFloor.receiveShadow = true;
 cell.add(innerFloor);
 /* ============================== organelles ============================== */
-const LAYOUT = {
-  nucleus:       [3.35, 2.15, -1.55],
-  vacuole:       [-1.45, -0.85, -0.95],
-  chloroplast:   [-6.15, 4.15, -1.35],
-  mitochondrion: [-6.25, 2.15, -0.35],
-  peroxisome:    [-3.35, 3.25, 0.45],
-  amyloplast:    [-5.25, -2.55, -0.55],
-  golgi:         [3.15, -2.35, -0.55],
-  roughER:       [3.35, 2.15, -1.55],
-  smoothER:      [3.05, -0.35, -0.15],
-  ribosomes:     [-0.65, 3.55, 0.25],
-  nucleolus:     [3.35, 2.15, -1.55],
-  plasmodesmata: [0.0, -6.15, 1.1],
-  wall:          [6.4, 6.2, 2.0],
-  membrane:      [5.6, 5.2, 2.2],
-  cytoplasm:     [-0.2, 1.2, 2.4]
+const LAYOUT0 = {
+  nucleus:       [-4.25, 0.35, -0.7],
+  vacuole:       [1.05, -0.1, 0.25],
+  chloroplast:   [-6.35, 1.75, 1.7],
+  mitochondrion: [-6.6, -1.7, -2.6],
+  peroxisome:    [-2.15, 2.55, 2.5],
+  amyloplast:    [-6.15, -2.15, 3.3],
+  golgi:         [4.7, -1.55, 3.1],
+  roughER:       [-4.25, 0.35, -0.7],
+  smoothER:      [3.7, 1.6, 2.3],
+  ribosomes:     [-1.35, 2.15, 2.7],
+  nucleolus:     [-4.25, 0.35, -0.7],
+  plasmodesmata: [0.0, -3.1, 4.4],
+  wall:          [6.6, 3.0, 2.0],
+  membrane:      [5.6, 2.4, 2.6],
+  cytoplasm:     [-0.4, 0.6, 3.4]
 };
+const LAYOUT = {};
+Object.entries(LAYOUT0).forEach(([id, p]) => { LAYOUT[id] = [p[0], p[1], p[2]]; });
 Object.entries(LAYOUT).forEach(([id, p]) => { if (NODE_BY_ID[id]) NODE_BY_ID[id].pos = p; });
 
 const SPH = (r, a = 32, b = 24) => new THREE.SphereGeometry(r, a, b);
 
 /* ------------------------------- nucleus -------------------------------- */
 function buildNucleus() {
-  const g = new THREE.Group(), st = st0(g), R = 2.45;
+  const g = new THREE.Group(), st = st0(g), R = 2.15;
   const envMat = regMat(st, PM(0x9a5ee2, {
     roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true, opacity: 0.8,
     depthWrite: false, side: THREE.DoubleSide, emissive: 0x36126e, emissiveIntensity: 0.45, envMapIntensity: 1.4
@@ -1088,14 +1079,14 @@ function buildChloroplast(scale = 1) {
 /* ----------------------------- mitochondrion ---------------------------- */
 function buildMito(scale = 1) {
   const g = new THREE.Group(), st = st0(g);
-  const bodyMat = regMat(st, PM(0xe07a2c, {
+  const bodyMat = regMat(st, PM(0xe0523a, {
     roughness: 0.24, clearcoat: 1, transparent: true, opacity: 0.9, depthWrite: false,
     side: THREE.DoubleSide, emissive: 0x5c2004, emissiveIntensity: 0.35, envMapIntensity: 1.3
   }), 0.9);
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.44, 1.15, 14, 28), bodyMat);
   body.rotation.z = Math.PI / 2;
   g.add(body);
-  const crMat = regMat(st, PM(0xd2541a, { roughness: 0.4, emissive: 0x611c04, emissiveIntensity: 0.4, side: THREE.DoubleSide }), 1);
+  const crMat = regMat(st, PM(0xb8321e, { roughness: 0.4, emissive: 0x611c04, emissiveIntensity: 0.4, side: THREE.DoubleSide }), 1);
   const cr = new THREE.InstancedMesh(new THREE.TorusGeometry(0.24, 0.032, 5, 16, Math.PI * 1.25), crMat, 10);
   for (let i = 0; i < 10; i++) {
     _v3.set((i - 4.5) * 0.2, 0, 0);
@@ -1112,11 +1103,11 @@ function buildMito(scale = 1) {
 
 /* -------------------------------- vacuole ------------------------------- */
 function buildVacuole() {
-  const g = new THREE.Group(), st = st0(g), R = 3.15;
+  const g = new THREE.Group(), st = st0(g), R = 3.55;
   const glass = regMat(st, new THREE.MeshPhysicalMaterial({
-    color: 0xd8f6f0, roughness: 0.02, metalness: 0.0, transmission: 0.94, thickness: 3.4, ior: 1.34,
+    color: 0x2fbfae, roughness: 0.03, metalness: 0.0, transmission: 0.82, thickness: 3.6, ior: 1.34,
     transparent: true, opacity: 1, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.4,
-    attenuationColor: new THREE.Color(0xbfe8e2), attenuationDistance: 7.0, side: THREE.FrontSide
+    attenuationColor: new THREE.Color(0x27b3a3), attenuationDistance: 5.0, side: THREE.FrontSide
   }), 1);
   const bubble = new THREE.Mesh(SPH(R, 64, 44), glass);
   bubble.scale.set(1.14, 1.0, 0.94);
@@ -1338,24 +1329,24 @@ const serG = buildSmoothER();     serG.position.fromArray(LAYOUT.smoothER);     
 const pdzG = buildPlasmodesmata();pdzG.position.fromArray(LAYOUT.plasmodesmata);cell.add(pdzG);
 
 [nucG, vacG, chlG, perG, mitG, erG, golgiG, amyG, ribG, serG, pdzG].forEach(g => {
-  g.scale.multiplyScalar(1.38);
+  g.scale.multiplyScalar(1.0);
   g.position.z += 0.35;
 });
 
 /* the rest of the cast — same builders, placed around the cell */
 const _keep = { chl: organelles.chloroplast, mit: organelles.mitochondrion, per: organelles.peroxisome, amy: organelles.amyloplast };
 [
-  [-6.35, 0.1, -2.7, 0.72, 1.0], [-3.05, -4.55, -2.1, 0.6, 2.1], [5.75, -2.15, -2.5, -0.4, 0.9],
-  [6.25, 4.35, -3.1, 0.5, 1.8], [0.75, 5.15, -3.3, 0.2, 0.4], [1.95, -4.75, -2.9, -0.3, 1.4]
+  [-6.2, -0.2, 4.5, 0.72, 0.95], [6.3, 0.9, -4.4, 0.6, 1.0], [5.7, -2.5, -2.1, -0.4, 0.85],
+  [6.5, 2.5, 1.1, 0.5, 0.8], [-2.9, -2.9, -4.5, 0.2, 0.75], [2.3, -3.1, 4.7, -0.3, 0.8]
 ].forEach(([x, y, z, ry, s]) => {
   const c = buildChloroplast(s); c.position.set(x, y, z); c.rotation.set(0.15, ry, 0.2); cell.add(c);
 });
-[[-1.05, -5.15, -0.9, 0.7, 0.95], [6.35, 0.55, -1.2, -0.4, 0.85], [-2.15, 4.65, -2.4, 0.3, 0.8]].forEach(([x, y, z, ry, s]) => {
+[[-5.3, 2.5, -3.6, 0.7, 0.62], [3.5, -3.0, -3.1, -0.4, 0.55], [-1.7, -3.3, -1.3, 0.3, 0.5], [5.9, -0.6, 3.9, 0.9, 0.45]].forEach(([x, y, z, ry, s]) => {
   const m = buildMito(s); m.position.set(x, y, z); m.rotation.set(0.2, ry, 0.4); cell.add(m);
 });
-{ const p2 = buildPeroxisome(0.85); p2.position.set(0.55, 1.95, 0.9); cell.add(p2); }
-{ const p3 = buildPeroxisome(0.7); p3.position.set(-4.6, -4.2, -1.6); cell.add(p3); }
-{ const a2 = buildAmyloplast(0.8); a2.position.set(4.35, -4.55, -1.15); a2.rotation.set(0.2, 0.5, 0.3); cell.add(a2); }
+{ const p2 = buildPeroxisome(0.8); p2.position.set(-0.4, 2.5, -3.4); cell.add(p2); }
+{ const p3 = buildPeroxisome(0.65); p3.position.set(4.4, 2.4, -3.8); cell.add(p3); }
+{ const a2 = buildAmyloplast(0.7); a2.position.set(4.9, 2.6, 3.9); a2.rotation.set(0.2, 0.5, 0.3); cell.add(a2); }
 organelles.chloroplast = _keep.chl; organelles.mitochondrion = _keep.mit;
 organelles.peroxisome = _keep.per; organelles.amyloplast = _keep.amy;
 
@@ -1505,9 +1496,9 @@ const leafDark = new THREE.MeshStandardMaterial({ color: 0x24461a, roughness: 0.
 }
 
 /* ============================== pathogen ================================ */
-const WALL_CONTACT = new THREE.Vector3(1.4, CELL_Y + BOX.y, 2.4);
-const MEM_CONTACT = new THREE.Vector3(1.4, CELL_Y + CAV.y, 2.4);
-const PATH_HOME = new THREE.Vector3(1.4, CELL_Y + BOX.y + 2.2, 2.4);
+const WALL_CONTACT = new THREE.Vector3(1.4, CELL_Y + BOX.z, 2.4);
+const MEM_CONTACT = new THREE.Vector3(1.4, CELL_Y + CAV.z, 2.4);
+const PATH_HOME = new THREE.Vector3(1.4, CELL_Y + BOX.z + 2.4, 2.4);
 const LEAF_PERCH = new THREE.Vector3(2.6, LEAF_Y + 2.4, 3.0);
 
 const pathogen = new THREE.Group();
@@ -1670,7 +1661,8 @@ const FN = {
   roughER: 'تصنيع ونقل المواد', smoothER: 'تصنيع الدهون وتفكيك السموم', ribosomes: 'تصنيع البروتين',
   peroxisome: 'تفكيك السموم والأحماض الدهنية', amyloplast: 'تخزين النشا', plasmodesmata: 'قنوات بين الخلايا'
 };
-NODES.forEach(n => { if (FN[n.id]) n.fn = FN[n.id]; });
+const PRIMARY = new Set(['wall', 'membrane', 'cytoplasm', 'nucleus', 'nucleolus', 'roughER', 'golgi', 'chloroplast', 'mitochondrion', 'vacuole']);
+NODES.forEach(n => { if (FN[n.id]) { n.fn = FN[n.id]; n.primary = PRIMARY.has(n.id); } });
 
 const labelLayer = document.getElementById('labels');
 const labels = {};
@@ -1723,7 +1715,7 @@ function updateLabels() {
     if (x < -90 || x > W + 90 || y < -60 || y > H + 60) { L.el.classList.remove('show', 'hot'); L.on = false; continue; }
     const hot = (id === hovered) || (id === selectedId);
     const inStep = stepSet && stepSet.has(id);
-    const show = hot || allLabels || inStep || (def.kind === 'organelle' && !state.step && state.intro < 0);
+    const show = hot || allLabels || inStep || (def.kind === 'organelle' && def.primary && !state.step && state.intro < 0);
     if (!show) { L.el.classList.remove('show', 'hot'); L.on = false; continue; }
     if (!L.w) { L.w = L.el.offsetWidth || 60; L.h = L.el.offsetHeight || 22; }
     const pri = hot ? -1 : (inStep ? 0 : 1);
@@ -1800,7 +1792,7 @@ Object.values(organelles).forEach(st => st.mats.forEach(m => { m.userData.baseEm
 /* Fit whatever we point at inside the part of the screen that the caption bar
    and the top bar leave free — that is what stops the cell's bottom from
    disappearing behind the caption. */
-const CAM_DIR = new THREE.Vector3(0.34, 0.5, 1.0).normalize();
+const CAM_DIR = new THREE.Vector3(0.22, 1.18, 1.0).normalize();
 const _right = new THREE.Vector3(), _camUp = new THREE.Vector3();
 function padsFor(extra) {
   const W = window.innerWidth, H = window.innerHeight;
@@ -1863,7 +1855,7 @@ function frameNode(id, scale) {
   const target = _center.clone().addScaledVector(_camUp, -cy * d * tanY).addScaledVector(_right, -cx * d * tanX);
   return { target, pos: target.clone().addScaledVector(dir, d), dist: d };
 }
-const HOME_FRAME = frameBox(CELL_CENTER.clone().setY(CELL_Y + 1.2), new THREE.Vector3(BOX.x + 0.9, BOX.y + 2.0, BOX.z + 0.4), padsFor(), CAM_DIR, 0.8);
+const HOME_FRAME = frameBox(CELL_CENTER.clone().setY(CELL_Y + 1.6), new THREE.Vector3(BOX.x + 0.7, BOX.y + 0.7, BOX.z + 2.2), padsFor(), CAM_DIR, 0.96);
 const HOME_POS = HOME_FRAME.pos.clone();
 const HOME_TARGET = HOME_FRAME.target.clone();
 camera.position.copy(HOME_POS);
