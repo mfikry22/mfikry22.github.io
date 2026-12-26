@@ -590,9 +590,9 @@ scene.fog = new THREE.FogExp2(0x050a14, 0.0042);
 
 const camera = new THREE.PerspectiveCamera(isMobile ? 52 : 42, window.innerWidth / window.innerHeight, 0.1, 300);
 const SHORT = (window.innerHeight / window.innerWidth) < 0.62;   // wide, short windows (laptops)
-const HOME_POS = isMobile ? new THREE.Vector3(1.6, 12.8, 53.0)
-  : new THREE.Vector3(5.0, SHORT ? 11.6 : 10.8, SHORT ? 34.0 : 31.0);
-const HOME_TARGET = new THREE.Vector3(0, SHORT ? 1.1 : 0.6, 0);
+const HOME_POS = isMobile ? new THREE.Vector3(1.6, 13.2, 58.0)
+  : new THREE.Vector3(5.0, SHORT ? 12.6 : 11.8, SHORT ? 39.0 : 36.0);
+const HOME_TARGET = new THREE.Vector3(0, SHORT ? 1.0 : 0.4, 0);
 camera.position.copy(HOME_POS);
 
 const controls = new OrbitControls(camera, canvas);
