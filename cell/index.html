@@ -1848,13 +1848,13 @@ function frameBox(center, half, pads, dir, zoom) {
 function frameNode(id, scale) {
   const o = nodeObjs[id];
   const w = nodeWorld(id).clone();
-  const r = Math.max(1.9, (o.def.r || 1) * (scale || 2.1));
+  const r = Math.max(8.2, (o.def.r || 1) * (scale || 2.1) * 2.6);
   const pads = padsFor({ bottom: isMobile ? 200 : 168 });
   const dir = CAM_DIR.clone();
   const tanY = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const yTop = 1 - 2 * pads.top / window.innerHeight, yBot = -1 + 2 * pads.bottom / window.innerHeight;
   const halfY = Math.max(0.08, (yTop - yBot) / 2);
-  const d = (r / (tanY * halfY)) * 0.9;
+  const d = (r / (tanY * halfY)) * 0.95;
   _center = w.clone();
   const cy = (yTop + yBot) / 2, cx = 0;
   _right.crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
